@@ -1,0 +1,4051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NHM Fund Monitor - Government Project Tracking</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --primary-light: #60a5fa;
+            --secondary: #10b981;
+            --secondary-dark: #059669;
+            --danger: #ef4444;
+            --danger-dark: #dc2626;
+            --warning: #f59e0b;
+            --warning-dark: #d97706;
+            --success: #22c55e;
+            --success-dark: #16a34a;
+            --hot-pink: #ec4899;
+            --hot-pink-dark: #db2777;
+            --beige: #f5f5dc;
+            --beige-light: #fafaf0;
+            --saffron: #FF9933;
+            --saffron-light: #FFB366;
+            --white: #FFFFFF;
+            --green: #138808;
+            --green-light: #16A34A;
+            --navy-blue: #000080;
+            
+            --bg-light: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f1f5f9;
+            --bg-sidebar: #ffffff;
+            --border: #e2e8f0;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-light);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--gray-100);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Login Screen - Indian Theme */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--white) 50%, var(--green) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(255, 153, 51, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(19, 136, 8, 0.2) 0%, transparent 50%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 3rem;
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 480px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            position: relative;
+            z-index: 10;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo-icon {
+            font-size: 3rem;
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .logo h1 {
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        .indian-flag {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .flag-stripes {
+            display: flex;
+            flex-direction: column;
+            width: 80px;
+            height: 54px;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .stripe {
+            height: 18px;
+            width: 100%;
+        }
+
+        .saffron-stripe {
+            background-color: var(--saffron);
+        }
+
+        .white-stripe {
+            background-color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .green-stripe {
+            background-color: var(--green);
+        }
+
+        .ashoka-chakra {
+            width: 14px;
+            height: 14px;
+            border: 1px solid var(--navy-blue);
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .ashoka-chakra::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 2px;
+            height: 100%;
+            background: var(--navy-blue);
+        }
+
+        .ashoka-chakra::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(90deg);
+            width: 2px;
+            height: 100%;
+            background: var(--navy-blue);
+        }
+
+        .form-group {
+            margin-bottom: 1.75rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1.25rem 1.5rem;
+            background: var(--bg-light);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            font-size: 1rem;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+            background: white;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 1.25rem 1.5rem;
+            background: var(--bg-light);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            font-size: 1rem;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn {
+            padding: 1.25rem 2rem;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            width: 100%;
+            box-shadow: 0 8px 25px -8px var(--primary);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px -10px var(--primary);
+        }
+
+        .btn-indian {
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            color: white;
+            box-shadow: 0 8px 25px -8px var(--saffron);
+        }
+
+        .btn-indian:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px -10px var(--saffron);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+            color: white;
+            box-shadow: 0 8px 25px -8px var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px -10px var(--secondary);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, var(--danger-dark) 100%);
+            color: white;
+            box-shadow: 0 8px 25px -8px var(--danger);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px -10px var(--danger);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning) 0%, var(--warning-dark) 100%);
+            color: white;
+            box-shadow: 0 8px 25px -8px var(--warning);
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px -10px var(--warning);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%);
+            color: white;
+            box-shadow: 0 8px 25px -8px var(--success);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px -10px var(--success);
+        }
+
+        .btn-hot-pink {
+            background: linear-gradient(135deg, var(--hot-pink) 0%, var(--hot-pink-dark) 100%);
+            color: white;
+            box-shadow: 0 8px 25px -8px var(--hot-pink);
+        }
+
+        .btn-hot-pink:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px -10px var(--hot-pink);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .btn-sm {
+            padding: 0.75rem 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-lg {
+            padding: 1.5rem 2.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* Main App - Light Theme */
+        .app-container {
+            display: none;
+            min-height: 100vh;
+            background: var(--bg-light);
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-brand-icon {
+            font-size: 2rem;
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .nav-brand-photo {
+    width: 160px;
+    height: 160px;
+    border-radius: 70%;
+    object-fit: cover;
+    border: 4px solid var(--saffron);
+    margin-right: 10px;
+}
+ 
+
+        .nav-brand h1 {
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.75rem;
+            font-weight: 800;
+        }
+
+        .nav-brand p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 600;
+            padding: 0.875rem 1.5rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.95rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            color: white;
+            box-shadow: 0 8px 25px -8px var(--saffron);
+        }
+
+        .nav-link:hover:not(.active) {
+            background: rgba(0, 0, 0, 0.05);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--bg-light);
+            padding: 0.75rem 1.25rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .user-role {
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            color: white;
+            padding: 0.375rem 0.875rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Menu Bar */
+        .menu-bar {
+            background: linear-gradient(135deg, var(--saffron-light) 0%, var(--green-light) 100%);
+            padding: 0.75rem 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .menu-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        .menu-items {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .menu-item {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .menu-item.active {
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Sidebar Menu */
+        .sidebar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--gray-100);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 280px;
+            height: 100vh;
+            background: white;
+            box-shadow: var(--shadow-lg);
+            z-index: 1100;
+            transition: left 0.3s ease;
+            padding: 1.5rem 0;
+            overflow-y: auto;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            padding: 0 1.5rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-logo-icon {
+            font-size: 1.75rem;
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-logo h2 {
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bg-light);
+            border-radius: 12px;
+        }
+
+        .sidebar-user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+        }
+
+        .sidebar-user-info {
+            flex: 1;
+        }
+
+        .sidebar-user-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .sidebar-user-role {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .sidebar-menu {
+            padding: 0 1rem;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-item:hover {
+            background: var(--bg-light);
+            color: var(--text-primary);
+        }
+
+        .sidebar-item.active {
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            color: white;
+            box-shadow: 0 8px 25px -8px var(--saffron);
+        }
+
+        .sidebar-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1050;
+            display: none;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            padding: 2.5rem 0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.75rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 2.5rem 2rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-light);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.8;
+        }
+
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .trend-up {
+            color: var(--success);
+        }
+
+        .trend-down {
+            color: var(--danger);
+        }
+
+        .map-container {
+            background: var(--bg-card);
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 2.5rem;
+            overflow: hidden;
+            height: 500px;
+            border: 1px solid var(--border);
+        }
+
+        #map {
+            height: 100%;
+            width: 100%;
+        }
+
+        .district-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.75rem;
+        }
+
+        .district-card {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .district-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-light);
+        }
+
+        /* Projects Grid */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 1.75rem;
+        }
+
+        .project-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border);
+        }
+
+        .project-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-light);
+        }
+
+        .project-header {
+            padding: 2rem;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(135deg, rgba(255, 153, 51, 0.1) 0%, rgba(19, 136, 8, 0.1) 100%);
+        }
+
+        .project-body {
+            padding: 2rem;
+        }
+
+        .project-footer {
+            padding: 1.5rem 2rem;
+            background: var(--bg-light);
+            border-top: 1px solid var(--border);
+        }
+
+        /* About Page */
+        .about-container {
+            padding: 2.5rem 0;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .team-member {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+            border: 1px solid var(--border);
+        }
+
+        .team-member:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .member-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .member-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .member-role {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .member-bio {
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Utility Classes */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mt-6 { margin-top: 1.5rem; }
+        .p-4 { padding: 1rem; }
+        .p-6 { padding: 1.5rem; }
+        .w-full { width: 100%; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .gap-4 { gap: 1rem; }
+        .gap-6 { gap: 1.5rem; }
+        .grid { display: grid; }
+
+        /* Badges */
+        .badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-success { 
+            background: linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%);
+            color: white;
+        }
+
+        .badge-warning { 
+            background: linear-gradient(135deg, var(--warning) 0%, var(--warning-dark) 100%);
+            color: white;
+        }
+
+        .badge-danger { 
+            background: linear-gradient(135deg, var(--danger) 0%, var(--danger-dark) 100%);
+            color: white;
+        }
+
+        .badge-primary { 
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .badge-secondary { 
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+            color: white;
+        }
+
+        .badge-indian { 
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            color: white;
+        }
+
+        /* Progress Bars */
+        .progress-container {
+            margin: 1rem 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--gray-200);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.8s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .progress-high { 
+            background: linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%);
+        }
+
+        .progress-medium { 
+            background: linear-gradient(135deg, var(--warning) 0%, var(--warning-dark) 100%);
+        }
+
+        .progress-low { 
+            background: linear-gradient(135deg, var(--danger) 0%, var(--danger-dark) 100%);
+        }
+
+        .progress-primary { 
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        }
+
+        /* Forms */
+        .form-card {
+            background: var(--bg-card);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.75rem;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+            border-left: 6px solid;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+        }
+
+        .alert-danger {
+            border-left-color: var(--danger);
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, transparent 100%);
+        }
+
+        .alert-warning {
+            border-left-color: var(--warning);
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, transparent 100%);
+        }
+
+        .alert-success {
+            border-left-color: var(--success);
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, transparent 100%);
+        }
+
+        .alert-info {
+            border-left-color: var(--primary);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, transparent 100%);
+        }
+
+        /* Tables */
+        .table-container {
+            background: var(--bg-card);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: var(--bg-light);
+            padding: 1.25rem 1.5rem;
+            text-align: left;
+            font-weight: 700;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table td {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .table tr:hover {
+            background: var(--bg-light);
+        }
+
+        /* Charts */
+        .chart-container {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.4s ease;
+        }
+
+        .modal-header {
+            padding: 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--border);
+            background: var(--bg-light);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .projects-grid {
+                grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .sidebar-toggle {
+                display: block;
+            }
+            
+            .user-info {
+                flex-direction: column;
+                gap: 0.5rem;
+                text-align: center;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .district-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .login-card {
+                padding: 2rem;
+                margin: 1rem;
+            }
+            
+            .menu-items {
+                gap: 1rem;
+                overflow-x: auto;
+                padding-bottom: 0.5rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Loading States */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, var(--gray-200) 25%, var(--gray-300) 50%, var(--gray-200) 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 8px;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Custom Elements */
+        .feature-highlight {
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        .status-active { background: var(--success); }
+        .status-inactive { background: var(--danger); }
+        .status-pending { background: var(--warning); }
+
+        /* Notification Bell */
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        /* Search Box */
+        .search-box {
+            position: relative;
+            max-width: 400px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            background: var(--bg-light);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            background: var(--bg-light);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            min-width: 150px;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 0.5rem;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: rgba(0, 0, 0, 0.1);
+            color: var(--text-primary);
+        }
+
+        /* Evidence Gallery */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .gallery-item {
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 1;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--primary);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+            padding-left: 2rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -1.5rem;
+            top: 0.5rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 3px solid var(--bg-card);
+        }
+
+        /* Light Theme for Leaflet Map */
+        .leaflet-container {
+            background: var(--bg-card) !important;
+        }
+
+        .leaflet-control-zoom a {
+            background: var(--bg-card) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--border) !important;
+        }
+
+        .leaflet-control-zoom a:hover {
+            background: var(--bg-card-hover) !important;
+        }
+
+        .leaflet-popup-content-wrapper {
+            background: var(--bg-card) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--border) !important;
+        }
+
+        .leaflet-popup-tip {
+            background: var(--bg-card) !important;
+            border: 1px solid var(--border) !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <div class="logo">
+                <div class="indian-flag">
+                    <div class="flag-stripes">
+                        <div class="stripe saffron-stripe"></div>
+                        <div class="stripe white-stripe">
+                            <div class="ashoka-chakra"></div>
+                        </div>
+                        <div class="stripe green-stripe"></div>
+                    </div>
+                </div>
+                <div class="logo-icon">
+                    <i class="fas fa-satellite-dish"></i>
+                </div>
+                <h1>NHM Fund Monitor</h1>
+                <p>Government Project Tracking System</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" id="email" placeholder="Enter your email" required value="admin@nhm.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="password" placeholder="Enter your password" required value="admin123">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Role</label>
+                    <select class="form-select" id="role" required>
+                        <option value="">Select Role</option>
+                        <option value="admin" selected>Admin</option>
+                        <option value="district_officer">District Officer</option>
+                        <option value="finance_officer">Finance Officer</option>
+                        <option value="field_auditor">Field Auditor</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-indian">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Login to Dashboard
+                </button>
+            </form>
+            <div class="mt-6 text-center text-sm" style="color: var(--text-muted);">
+                <p>Demo Credentials:</p>
+                <p>Admin: admin@nhm.com / admin123</p>
+                <p>Field Auditor: auditor@nhm.com / auditor123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="appContainer" class="app-container">
+        <header class="header">
+            <div class="container">
+                <nav class="nav">
+                    <div class="nav-brand">
+                        <button class="sidebar-toggle">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <div class="nav-brand">
+    <button class="sidebar-toggle">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <!-- YEH LINE CHANGE KARO - Icon ki jagah Modi ji ka photo -->
+    <img src="narendramodi.webp"
+         alt="PM Modi" class="nav-brand-photo">
+    
+    <div>
+        <h1>NHM Fund Monitor</h1>
+        <p>Real-time Project Tracking</p>
+    </div>
+</div>
+                    <div class="nav-links">
+                        <a href="#" class="nav-link active" data-tab="dashboard">
+                            <i class="fas fa-tachometer-alt"></i>
+                            Dashboard
+                        </a>
+                        <a href="#" class="nav-link" data-tab="projects">
+                            <i class="fas fa-project-diagram"></i>
+                            Projects
+                        </a>
+                        <a href="#" class="nav-link" data-tab="finance">
+                            <i class="fas fa-rupee-sign"></i>
+                            Finance
+                        </a>
+                        <a href="#" class="nav-link" data-tab="evidence">
+                            <i class="fas fa-camera"></i>
+                            Evidence
+                        </a>
+                        <a href="#" class="nav-link" data-tab="alerts">
+                            <i class="fas fa-bell"></i>
+                            Alerts
+                            <span id="alertCount" class="notification-count" style="display: none;">0</span>
+                        </a>
+                        <a href="#" class="nav-link" data-tab="about" id="aboutTab">
+                            <i class="fas fa-info-circle"></i>
+                            About
+                        </a>
+                        <a href="#" class="nav-link" data-tab="users" id="usersTab" style="display: none;">
+                            <i class="fas fa-users"></i>
+                            Users
+                        </a>
+                        <div class="user-info">
+                            <span id="userName">User</span>
+                            <span class="user-role" id="userRoleDisplay">ADMIN</span>
+                            <button id="logoutBtn" class="btn btn-outline btn-sm">
+                                <i class="fas fa-sign-out-alt"></i>
+                                Logout
+                            </button>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Menu Bar -->
+        <div class="menu-bar">
+            <div class="menu-container">
+                <div class="menu-items">
+                    <a href="#" class="menu-item active" data-tab="dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Dashboard
+                    </a>
+                    <a href="#" class="menu-item" data-tab="projects">
+                        <i class="fas fa-project-diagram"></i>
+                        Projects
+                    </a>
+                    <a href="#" class="menu-item" data-tab="finance">
+                        <i class="fas fa-rupee-sign"></i>
+                        Finance
+                    </a>
+                    <a href="#" class="menu-item" data-tab="evidence">
+                        <i class="fas fa-camera"></i>
+                        Evidence
+                    </a>
+                    <a href="#" class="menu-item" data-tab="alerts">
+                        <i class="fas fa-bell"></i>
+                        Alerts
+                    </a>
+                    <a href="#" class="menu-item" data-tab="about">
+                        <i class="fas fa-info-circle"></i>
+                        About
+                    </a>
+                    <a href="#" class="menu-item" data-tab="users" id="menuUsersTab" style="display: none;">
+                        <i class="fas fa-users"></i>
+                        Users
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Menu -->
+        <div class="sidebar-overlay"></div>
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <div class="sidebar-logo-icon">
+                        <i class="fas fa-satellite-dish"></i>
+                    </div>
+                    <h2>NHM Fund Monitor</h2>
+                </div>
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar" id="sidebarUserAvatar">A</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name" id="sidebarUserName">Admin User</div>
+                        <div class="sidebar-user-role" id="sidebarUserRole">Administrator</div>
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar-menu">
+                <a href="#" class="sidebar-item active" data-tab="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Dashboard
+                </a>
+                <a href="#" class="sidebar-item" data-tab="projects">
+                    <i class="fas fa-project-diagram"></i>
+                    Projects
+                </a>
+                <a href="#" class="sidebar-item" data-tab="finance">
+                    <i class="fas fa-rupee-sign"></i>
+                    Finance
+                </a>
+                <a href="#" class="sidebar-item" data-tab="evidence">
+                    <i class="fas fa-camera"></i>
+                    Evidence
+                </a>
+                <a href="#" class="sidebar-item" data-tab="alerts">
+                    <i class="fas fa-bell"></i>
+                    Alerts
+                    <span id="sidebarAlertCount" class="notification-count" style="display: none;">0</span>
+                </a>
+                <a href="#" class="sidebar-item" data-tab="about" id="sidebarAboutTab">
+                    <i class="fas fa-info-circle"></i>
+                    About
+                </a>
+                <a href="#" class="sidebar-item" data-tab="users" id="sidebarUsersTab" style="display: none;">
+                    <i class="fas fa-users"></i>
+                    Users
+                </a>
+            </div>
+        </div>
+
+        <main class="container">
+            <!-- Dashboard Tab -->
+            <div id="dashboardTab" class="tab-content active">
+                <div class="dashboard">
+                    <div class="section-header">
+                        <div>
+                            <h1 class="section-title">Project Dashboard</h1>
+                            <p class="section-subtitle">Real-time monitoring of government projects and fund utilization</p>
+                        </div>
+                        <div class="search-box">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" class="search-input" placeholder="Search projects...">
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="color: var(--saffron);">
+                                <i class="fas fa-project-diagram"></i>
+                            </div>
+                            <div class="stat-value" id="totalProjects">0</div>
+                            <div class="stat-label">Active Projects</div>
+                            <div class="stat-trend trend-up">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>12% increase</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="color: var(--green);">
+                                <i class="fas fa-rupee-sign"></i>
+                            </div>
+                            <div class="stat-value">₹<span id="totalAllocation">0</span>Cr</div>
+                            <div class="stat-label">Total Allocation</div>
+                            <div class="stat-trend trend-up">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>8% increase</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="color: var(--warning);">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="stat-value">₹<span id="totalSpent">0</span>Cr</div>
+                            <div class="stat-label">Total Spent</div>
+                            <div class="stat-trend trend-up">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>15% increase</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="color: var(--danger);">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-value" id="anomalyCount">0</div>
+                            <div class="stat-label">Anomalies Detected</div>
+                            <div class="stat-trend trend-down">
+                                <i class="fas fa-arrow-down"></i>
+                                <span>5% decrease</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="map-container">
+                        <div id="map"></div>
+                    </div>
+
+                    <div class="section-header">
+                        <h2 class="section-title">District Performance</h2>
+                        <div class="filter-bar">
+                            <select class="filter-select" id="stateFilter">
+                                <option value="all">All States</option>
+                                <option value="maharashtra">Maharashtra</option>
+                                <option value="delhi">Delhi</option>
+                                <option value="karnataka">Karnataka</option>
+                            </select>
+                            <select class="filter-select" id="schemeFilter">
+                                <option value="all">All Schemes</option>
+                                <option value="nhm">NHM</option>
+                                <option value="ayushman_bharat">Ayushman Bharat</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="district-cards" id="districtCards">
+                        <!-- District cards will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projects Tab -->
+            <div id="projectsTab" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h1 class="section-title">Project Management</h1>
+                        <p class="section-subtitle">Manage and monitor all government projects</p>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="search-box">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" class="search-input" id="projectSearch" placeholder="Search projects...">
+                        </div>
+                        <button id="createProjectBtn" class="btn btn-indian" style="display: none;">
+                            <i class="fas fa-plus"></i>
+                            New Project
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filter-bar">
+                    <select class="filter-select" id="statusFilter">
+                        <option value="all">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="completed">Completed</option>
+                        <option value="on_hold">On Hold</option>
+                    </select>
+                    <select class="filter-select" id="districtFilter">
+                        <option value="all">All Districts</option>
+                        <option value="mumbai">Mumbai</option>
+                        <option value="pune">Pune</option>
+                        <option value="thane">Thane</option>
+                    </select>
+                    <select class="filter-select" id="sortFilter">
+                        <option value="newest">Sort by: Newest</option>
+                        <option value="utilization">Sort by: Utilization</option>
+                        <option value="budget">Sort by: Budget</option>
+                    </select>
+                </div>
+
+                <div class="projects-grid" id="projectsGrid">
+                    <!-- Projects will be populated here -->
+                </div>
+            </div>
+
+            <!-- Finance Tab -->
+            <div id="financeTab" class="tab-content">
+                <div class="section-header">
+                    <h1 class="section-title">Financial Management</h1>
+                    <p class="section-subtitle">Track expenditures and budget utilization</p>
+                </div>
+
+                <div class="form-card">
+                    <h2 class="mb-6" style="font-size: 1.5rem; font-weight: 700;">Record Expenditure</h2>
+                    <form id="expenditureForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Project</label>
+                                <select class="form-select" id="financeProjectSelect" required>
+                                    <option value="">Select Project</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Amount (₹)</label>
+                                <input type="number" class="form-input" id="amount" placeholder="Enter amount" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Expenditure Date</label>
+                                <input type="date" class="form-input" id="expenditureDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Voucher Number</label>
+                                <input type="text" class="form-input" id="voucherNumber" placeholder="Voucher number">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-input" id="expenditureDescription" rows="3" placeholder="Expenditure details" style="resize: vertical;"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-indian">
+                            <i class="fas fa-save"></i>
+                            Record Expenditure
+                        </button>
+                    </form>
+                </div>
+
+                <div class="form-card">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 style="font-size: 1.5rem; font-weight: 700;">Recent Expenditures</h3>
+                        <button class="btn btn-outline" id="exportExpendituresBtn">
+                            <i class="fas fa-download"></i>
+                            Export
+                        </button>
+                    </div>
+                    <div id="expendituresList">
+                        <!-- Expenditures will be listed here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Evidence Tab -->
+            <div id="evidenceTab" class="tab-content">
+                <div class="section-header">
+                    <h1 class="section-title">Evidence Collection</h1>
+                    <p class="section-subtitle">Upload geo-tagged evidence for project verification</p>
+                </div>
+
+                <div class="form-card">
+                    <h2 class="mb-6" style="font-size: 1.5rem; font-weight: 700;">Upload Evidence</h2>
+                    <form id="evidenceForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Project</label>
+                                <select class="form-select" id="evidenceProjectSelect" required>
+                                    <option value="">Select Project</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Milestone</label>
+                                <select class="form-select" id="evidenceMilestoneSelect" required>
+                                    <option value="">Select Milestone</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Evidence Photo/Video</label>
+                            <input type="file" class="form-input" id="evidenceFile" accept="image/*,video/*" capture="environment" required>
+                            <div id="mediaPreview" class="mt-4 hidden">
+                                <img id="previewMedia" src="#" alt="Preview" style="max-width: 300px; border-radius: 12px; border: 2px solid var(--border);">
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Latitude</label>
+                                <input type="number" step="any" class="form-input" id="evidenceLatitude" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Longitude</label>
+                                <input type="number" step="any" class="form-input" id="evidenceLongitude" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Comments</label>
+                            <textarea class="form-input" id="evidenceComments" rows="3" placeholder="Add comments about this evidence" style="resize: vertical;"></textarea>
+                        </div>
+
+                        <div class="flex gap-4 flex-wrap">
+                            <button type="button" id="captureLocationBtn" class="btn btn-secondary">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Capture Location
+                            </button>
+                            <button type="submit" class="btn btn-indian">
+                                <i class="fas fa-upload"></i>
+                                Upload Evidence
+                            </button>
+                            <button type="button" id="saveOfflineBtn" class="btn btn-warning">
+                                <i class="fas fa-save"></i>
+                                Save Offline
+                            </button>
+                            <button type="button" id="syncOfflineBtn" class="btn btn-success" style="display: none;">
+                                <i class="fas fa-sync"></i>
+                                Sync Offline Data
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="offlineQueue" class="form-card" style="display: none;">
+                    <h3 class="mb-4" style="font-size: 1.25rem; font-weight: 700;">Offline Queue</h3>
+                    <div id="offlineItemsList"></div>
+                </div>
+            </div>
+
+            <!-- Alerts Tab -->
+            <div id="alertsTab" class="tab-content">
+                <div class="section-header">
+                    <h1 class="section-title">Anomaly Alerts</h1>
+                    <p class="section-subtitle">Monitor and resolve project anomalies</p>
+                </div>
+
+                <div class="filter-bar">
+                    <select class="filter-select" id="severityFilter">
+                        <option value="all">All Severity</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                    <select class="filter-select" id="alertStatusFilter">
+                        <option value="all">All Status</option>
+                        <option value="unresolved">Unresolved</option>
+                        <option value="resolved">Resolved</option>
+                    </select>
+                    <button class="btn btn-outline" id="filterAlertsBtn">
+                        <i class="fas fa-filter"></i>
+                        Filter
+                    </button>
+                </div>
+
+                <div id="alertsList">
+                    <!-- Alerts will be populated here -->
+                </div>
+            </div>
+
+            <!-- About Tab -->
+            <div id="aboutTab" class="tab-content">
+                <div class="about-container">
+                    <div class="section-header">
+                        <h1 class="section-title">About NHM Fund Monitor</h1>
+                        <p class="section-subtitle">Transparent Government Project Tracking System</p>
+                    </div>
+
+                    <div class="form-card">
+                        <h2 class="mb-6" style="font-size: 1.5rem; font-weight: 700;">Our Mission</h2>
+                        <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 2rem;">
+                            The NHM Fund Monitor is a comprehensive platform designed to bring transparency and accountability 
+                            to government project funding and implementation. Our system enables real-time tracking of project 
+                            progress, financial utilization, and evidence collection to ensure taxpayer money is used effectively 
+                            and efficiently.
+                        </p>
+
+                        <div class="feature-highlight">
+                            <i class="fas fa-bullseye"></i>
+                            Key Features
+                        </div>
+
+                        <div class="form-grid mb-6">
+                            <div class="form-card">
+                                <h4 style="font-weight: 600; margin-bottom: 1rem; color: var(--saffron);">
+                                    <i class="fas fa-map-marker-alt"></i> Real-time Tracking
+                                </h4>
+                                <p style="color: var(--text-secondary);">
+                                    Monitor project locations and progress with interactive maps and live updates
+                                </p>
+                            </div>
+                            <div class="form-card">
+                                <h4 style="font-weight: 600; margin-bottom: 1rem; color: var(--green);">
+                                    <i class="fas fa-rupee-sign"></i> Financial Transparency
+                                </h4>
+                                <p style="color: var(--text-secondary);">
+                                    Track budget allocation, expenditure, and utilization rates across all projects
+                                </p>
+                            </div>
+                            <div class="form-card">
+                                <h4 style="font-weight: 600; margin-bottom: 1rem; color: var(--primary);">
+                                    <i class="fas fa-camera"></i> Evidence Collection
+                                </h4>
+                                <p style="color: var(--text-secondary);">
+                                    Geo-tagged photo and video evidence for project verification and documentation
+                                </p>
+                            </div>
+                            <div class="form-card">
+                                <h4 style="font-weight: 600; margin-bottom: 1rem; color: var(--warning);">
+                                    <i class="fas fa-bell"></i> Anomaly Detection
+                                </h4>
+                                <p style="color: var(--text-secondary);">
+                                    Automated alerts for unusual patterns, delays, or financial discrepancies
+                                </p>
+                            </div>
+                        </div>
+
+                        <h2 class="mb-6" style="font-size: 1.5rem; font-weight: 700;">Development Team</h2>
+                        <div class="team-grid">
+                            <div class="team-member">
+                                <div class="member-avatar">J</div>
+                                <h3 class="member-name">Jatin Lakhani</h3>
+                                <p class="member-role">Lead Developer & Project Manager</p>
+                                <p class="member-bio">
+                                    Full-stack developer with expertise in government systems and financial tracking platforms.
+                                </p>
+                            </div>
+                            <div class="team-member">
+                                <div class="member-avatar">N</div>
+                                <h3 class="member-name">Neel Dube</h3>
+                                <p class="member-role">Backend Developer & Database Architect</p>
+                                <p class="member-bio">
+                                    Specialized in secure data management and API development for government applications.
+                                </p>
+                            </div>
+                            <div class="team-member">
+                                <div class="member-avatar">D</div>
+                                <h3 class="member-name">Dev Achhada</h3>
+                                <p class="member-role">Frontend Developer & UI/UX Designer</p>
+                                <p class="member-bio">
+                                    Creates intuitive user interfaces with focus on accessibility and user experience.
+                                </p>
+                            </div>
+                            <div class="team-member">
+                                <div class="member-avatar">R</div>
+                                <h3 class="member-name">Rahul Manglani</h3>
+                                <p class="member-role">System Analyst & Quality Assurance</p>
+                                <p class="member-bio">
+                                    Ensures system reliability, performance, and compliance with government standards.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 p-6" style="background: linear-gradient(135deg, rgba(255, 153, 51, 0.1) 0%, rgba(19, 136, 8, 0.1) 100%); border-radius: 16px; border-left: 6px solid var(--saffron);">
+                            <h3 style="font-weight: 700; margin-bottom: 1rem; color: var(--saffron);">
+                                <i class="fas fa-heart"></i> Made with Pride in India
+                            </h3>
+                            <p style="color: var(--text-secondary); line-height: 1.7;">
+                                This platform is developed as a contribution to Digital India initiative, promoting transparency 
+                                and accountability in government projects. We believe in the power of technology to transform 
+                                governance and serve the citizens of our great nation.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Tab (Admin Only) -->
+            <div id="usersTab" class="tab-content" style="display: none;">
+                <div class="section-header">
+                    <h1 class="section-title">User Management</h1>
+                    <p class="section-subtitle">Manage system users and permissions</p>
+                </div>
+
+                <div class="form-card">
+                    <h2 class="mb-6" style="font-size: 1.5rem; font-weight: 700;">Create New User</h2>
+                    <form id="userForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-input" id="userNameInput" placeholder="Enter full name" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" class="form-input" id="userEmailInput" placeholder="Enter email address" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Role</label>
+                                <select class="form-select" id="userRoleInput" required>
+                                    <option value="admin">Admin</option>
+                                    <option value="district_officer">District Officer</option>
+                                    <option value="finance_officer">Finance Officer</option>
+                                    <option value="field_auditor">Field Auditor</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Password</label>
+                                <input type="password" class="form-input" id="userPasswordInput" placeholder="Enter password" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-indian">
+                            <i class="fas fa-user-plus"></i>
+                            Create User
+                        </button>
+                    </form>
+                </div>
+
+                <div class="form-card">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 style="font-size: 1.5rem; font-weight: 700;">System Users</h3>
+                        <div class="search-box">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" class="search-input" id="userSearch" placeholder="Search users...">
+                        </div>
+                    </div>
+                    <div id="usersList">
+                        <!-- Users list will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Project Detail Modal -->
+    <div id="projectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="projectModalTitle" style="font-size: 1.5rem; font-weight: 700;">Project Details</h2>
+                <button id="closeProjectModal" class="action-btn" style="font-size: 1.5rem;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="projectModalContent">
+                    <!-- Project details will be populated here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="closeModalBtn">
+                    <i class="fas fa-times"></i>
+                    Close
+                </button>
+                <button class="btn btn-indian" id="editProjectBtn" style="display: none;">
+                    <i class="fas fa-edit"></i>
+                    Edit Project
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Project Modal -->
+    <div id="createProjectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="font-size: 1.5rem; font-weight: 700;">Create New Project</h2>
+                <button id="closeCreateProjectModal" class="action-btn" style="font-size: 1.5rem;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="createProjectForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Project Name</label>
+                            <input type="text" class="form-input" id="projectName" placeholder="Enter project name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">District</label>
+                            <select class="form-select" id="projectDistrict" required>
+                                <option value="">Select District</option>
+                                <option value="mumbai">Mumbai</option>
+                                <option value="pune">Pune</option>
+                                <option value="thane">Thane</option>
+                                <option value="nashik">Nashik</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Scheme</label>
+                            <select class="form-select" id="projectScheme" required>
+                                <option value="">Select Scheme</option>
+                                <option value="nhm">NHM</option>
+                                <option value="ayushman_bharat">Ayushman Bharat</option>
+                                <option value="pmjay">PM-JAY</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Allocation Amount (₹)</label>
+                            <input type="number" class="form-input" id="projectAllocation" placeholder="Enter allocation amount" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Start Date</label>
+                            <input type="date" class="form-input" id="projectStartDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">End Date</label>
+                            <input type="date" class="form-input" id="projectEndDate" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Project Description</label>
+                        <textarea class="form-input" id="projectDescription" rows="3" placeholder="Enter project description" style="resize: vertical;"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelCreateProjectBtn">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <button class="btn btn-indian" id="saveProjectBtn">
+                    <i class="fas fa-save"></i>
+                    Save Project
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Project Modal -->
+    <div id="editProjectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="font-size: 1.5rem; font-weight: 700;">Edit Project</h2>
+                <button id="closeEditProjectModal" class="action-btn" style="font-size: 1.5rem;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editProjectForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Project Name</label>
+                            <input type="text" class="form-input" id="editProjectName" placeholder="Enter project name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">District</label>
+                            <select class="form-select" id="editProjectDistrict" required>
+                                <option value="">Select District</option>
+                                <option value="mumbai">Mumbai</option>
+                                <option value="pune">Pune</option>
+                                <option value="thane">Thane</option>
+                                <option value="nashik">Nashik</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Scheme</label>
+                            <select class="form-select" id="editProjectScheme" required>
+                                <option value="">Select Scheme</option>
+                                <option value="nhm">NHM</option>
+                                <option value="ayushman_bharat">Ayushman Bharat</option>
+                                <option value="pmjay">PM-JAY</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Allocation Amount (₹)</label>
+                            <input type="number" class="form-input" id="editProjectAllocation" placeholder="Enter allocation amount" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Start Date</label>
+                            <input type="date" class="form-input" id="editProjectStartDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">End Date</label>
+                            <input type="date" class="form-input" id="editProjectEndDate" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Project Description</label>
+                        <textarea class="form-input" id="editProjectDescription" rows="3" placeholder="Enter project description" style="resize: vertical;"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="editProjectStatus" required>
+                            <option value="active">Active</option>
+                            <option value="completed">Completed</option>
+                            <option value="on_hold">On Hold</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelEditProjectBtn">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <button class="btn btn-indian" id="updateProjectBtn">
+                    <i class="fas fa-save"></i>
+                    Update Project
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Configuration
+        const CONFIG = {
+            API_BASE_URL: 'http://localhost:3000/api',
+            MAP_CENTER: [20.5937, 78.9629],
+            MAP_ZOOM: 5
+        };
+
+        // State management
+        let state = {
+            currentUser: null,
+            token: null,
+            projects: [],
+            districts: [],
+            anomalies: [],
+            expenditures: [],
+            users: [],
+            map: null,
+            markers: {},
+            offlineQueue: JSON.parse(localStorage.getItem('offlineQueue') || '[]'),
+            currentProject: null,
+            currentEvidence: [],
+            filteredProjects: [],
+            filteredDistricts: [],
+            filteredAnomalies: []
+        };
+
+        // DOM Elements
+        const elements = {
+            loginScreen: document.getElementById('loginScreen'),
+            appContainer: document.getElementById('appContainer'),
+            loginForm: document.getElementById('loginForm'),
+            logoutBtn: document.getElementById('logoutBtn'),
+            userName: document.getElementById('userName'),
+            userRoleDisplay: document.getElementById('userRoleDisplay'),
+            tabs: document.querySelectorAll('.nav-link'),
+            tabContents: document.querySelectorAll('.tab-content'),
+            projectModal: document.getElementById('projectModal'),
+            closeProjectModal: document.getElementById('closeProjectModal'),
+            closeModalBtn: document.getElementById('closeModalBtn'),
+            sidebarToggle: document.querySelector('.sidebar-toggle'),
+            sidebar: document.querySelector('.sidebar'),
+            sidebarOverlay: document.querySelector('.sidebar-overlay'),
+            sidebarItems: document.querySelectorAll('.sidebar-item'),
+            sidebarUserName: document.getElementById('sidebarUserName'),
+            sidebarUserRole: document.getElementById('sidebarUserRole'),
+            sidebarUserAvatar: document.getElementById('sidebarUserAvatar'),
+            createProjectBtn: document.getElementById('createProjectBtn'),
+            createProjectModal: document.getElementById('createProjectModal'),
+            closeCreateProjectModal: document.getElementById('closeCreateProjectModal'),
+            cancelCreateProjectBtn: document.getElementById('cancelCreateProjectBtn'),
+            saveProjectBtn: document.getElementById('saveProjectBtn'),
+            createProjectForm: document.getElementById('createProjectForm'),
+            editProjectBtn: document.getElementById('editProjectBtn'),
+            editProjectModal: document.getElementById('editProjectModal'),
+            closeEditProjectModal: document.getElementById('closeEditProjectModal'),
+            cancelEditProjectBtn: document.getElementById('cancelEditProjectBtn'),
+            updateProjectBtn: document.getElementById('updateProjectBtn'),
+            editProjectForm: document.getElementById('editProjectForm'),
+            menuItems: document.querySelectorAll('.menu-item')
+        };
+
+        // Initialize the application
+        function init() {
+            // Set current date for forms
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('expenditureDate').value = today;
+            
+            // Set project dates to 2025
+            document.getElementById('projectStartDate').value = '2025-01-01';
+            document.getElementById('projectEndDate').value = '2025-12-31';
+            document.getElementById('editProjectStartDate').value = '2025-01-01';
+            document.getElementById('editProjectEndDate').value = '2025-12-31';
+            
+            // Check for saved authentication
+            const savedToken = localStorage.getItem('authToken');
+            const savedUser = localStorage.getItem('user');
+
+            if (savedToken && savedUser) {
+                state.token = savedToken;
+                state.currentUser = JSON.parse(savedUser);
+                UI.showScreen('app');
+                UI.showTab('dashboard');
+                UI.setupRoleBasedUI();
+            } else {
+                UI.showScreen('login');
+            }
+
+            // Initialize event listeners
+            setupEventListeners();
+            
+            // Pre-populate with sample data
+            initializeSampleData();
+        }
+
+        // Setup all event listeners
+        function setupEventListeners() {
+            // Login form
+            elements.loginForm.addEventListener('submit', handleLogin);
+            
+            // Logout button
+            elements.logoutBtn.addEventListener('click', handleLogout);
+            
+            // Navigation tabs
+            elements.tabs.forEach(tab => {
+                tab.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    UI.showTab(tab.dataset.tab);
+                });
+            });
+            
+            // Menu bar items
+            elements.menuItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    UI.showTab(item.dataset.tab);
+                });
+            });
+            
+            // Sidebar navigation
+            elements.sidebarItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    UI.showTab(item.dataset.tab);
+                    elements.sidebar.classList.remove('active');
+                    elements.sidebarOverlay.classList.remove('active');
+                });
+            });
+            
+            // Sidebar toggle
+            elements.sidebarToggle.addEventListener('click', () => {
+                elements.sidebar.classList.add('active');
+                elements.sidebarOverlay.classList.add('active');
+            });
+            
+            // Sidebar overlay
+            elements.sidebarOverlay.addEventListener('click', () => {
+                elements.sidebar.classList.remove('active');
+                elements.sidebarOverlay.classList.remove('active');
+            });
+            
+            // Modal handlers
+            elements.closeProjectModal.addEventListener('click', () => {
+                elements.projectModal.classList.remove('active');
+            });
+
+            elements.closeModalBtn.addEventListener('click', () => {
+                elements.projectModal.classList.remove('active');
+            });
+            
+            // Create project modal
+            elements.createProjectBtn.addEventListener('click', () => {
+                elements.createProjectModal.classList.add('active');
+            });
+            
+            elements.closeCreateProjectModal.addEventListener('click', () => {
+                elements.createProjectModal.classList.remove('active');
+            });
+            
+            elements.cancelCreateProjectBtn.addEventListener('click', () => {
+                elements.createProjectModal.classList.remove('active');
+            });
+            
+            elements.saveProjectBtn.addEventListener('click', handleCreateProject);
+            
+            // Edit project modal
+            elements.editProjectBtn.addEventListener('click', handleEditProject);
+            
+            elements.closeEditProjectModal.addEventListener('click', () => {
+                elements.editProjectModal.classList.remove('active');
+            });
+            
+            elements.cancelEditProjectBtn.addEventListener('click', () => {
+                elements.editProjectModal.classList.remove('active');
+            });
+            
+            elements.updateProjectBtn.addEventListener('click', handleUpdateProject);
+            
+            // Close modal on outside click
+            elements.projectModal.addEventListener('click', (e) => {
+                if (e.target === elements.projectModal) {
+                    elements.projectModal.classList.remove('active');
+                }
+            });
+            
+            elements.createProjectModal.addEventListener('click', (e) => {
+                if (e.target === elements.createProjectModal) {
+                    elements.createProjectModal.classList.remove('active');
+                }
+            });
+            
+            elements.editProjectModal.addEventListener('click', (e) => {
+                if (e.target === elements.editProjectModal) {
+                    elements.editProjectModal.classList.remove('active');
+                }
+            });
+
+            // Evidence form handling
+            document.getElementById('evidenceForm').addEventListener('submit', handleEvidenceUpload);
+
+            // Expenditure form handling
+            document.getElementById('expenditureForm').addEventListener('submit', handleExpenditureRecord);
+
+            // User form handling (Admin only)
+            document.getElementById('userForm').addEventListener('submit', handleUserCreate);
+
+            // Media preview
+            document.getElementById('evidenceFile').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('previewMedia').src = e.target.result;
+                        document.getElementById('mediaPreview').classList.remove('hidden');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Location capture
+            document.getElementById('captureLocationBtn').addEventListener('click', captureLocation);
+
+            // Offline actions
+            document.getElementById('saveOfflineBtn').addEventListener('click', saveEvidenceOffline);
+            document.getElementById('syncOfflineBtn').addEventListener('click', syncOfflineData);
+
+            // Project selection change
+            document.getElementById('evidenceProjectSelect').addEventListener('change', loadProjectMilestones);
+            
+            // Filter handlers
+            document.getElementById('stateFilter').addEventListener('change', filterDashboard);
+            document.getElementById('schemeFilter').addEventListener('change', filterDashboard);
+            document.getElementById('statusFilter').addEventListener('change', filterProjects);
+            document.getElementById('districtFilter').addEventListener('change', filterProjects);
+            document.getElementById('sortFilter').addEventListener('change', filterProjects);
+            document.getElementById('projectSearch').addEventListener('input', filterProjects);
+            document.getElementById('severityFilter').addEventListener('change', filterAlerts);
+            document.getElementById('alertStatusFilter').addEventListener('change', filterAlerts);
+            document.getElementById('filterAlertsBtn').addEventListener('click', filterAlerts);
+            document.getElementById('userSearch').addEventListener('input', filterUsers);
+            
+            // Export buttons
+            document.getElementById('exportExpendituresBtn').addEventListener('click', exportExpenditures);
+        }
+
+        // Authentication handlers
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+
+            try {
+                // Simulate API call
+                showLoading();
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Create user object based on login
+                const user = {
+                    id: 1,
+                    name: email.split('@')[0].charAt(0).toUpperCase() + email.split('@')[0].slice(1),
+                    email: email,
+                    role: role
+                };
+                
+                state.token = 'demo-token-' + Date.now();
+                state.currentUser = user;
+                
+                localStorage.setItem('authToken', state.token);
+                localStorage.setItem('user', JSON.stringify(user));
+                
+                hideLoading();
+                UI.showScreen('app');
+                UI.showTab('dashboard');
+                UI.setupRoleBasedUI();
+                showNotification('Login successful!', 'success');
+            } catch (error) {
+                hideLoading();
+                console.error('Login failed:', error);
+                showNotification('Login failed. Please check credentials.', 'error');
+            }
+        }
+
+        function handleLogout() {
+            state.token = null;
+            state.currentUser = null;
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('user');
+            location.reload();
+        }
+
+        // Project handlers
+        function handleCreateProject() {
+            const form = elements.createProjectForm;
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            const projectData = {
+                id: Date.now(),
+                name: document.getElementById('projectName').value,
+                district_name: document.getElementById('projectDistrict').value,
+                scheme_name: document.getElementById('projectScheme').value,
+                alloc_amount: parseFloat(document.getElementById('projectAllocation').value) * 10000000,
+                start_date: document.getElementById('projectStartDate').value,
+                end_date: document.getElementById('projectEndDate').value,
+                description: document.getElementById('projectDescription').value,
+                status: 'active',
+                total_spent: 0,
+                utilizationPercent: 0,
+                physical_progress_percent: 0,
+                utilizationLevel: 'low',
+                latitude: 18.5204 + (Math.random() - 0.5) * 0.1,
+                longitude: 73.8567 + (Math.random() - 0.5) * 0.1
+            };
+            
+            state.projects.push(projectData);
+            state.filteredProjects.push(projectData);
+            
+            // Update UI
+            UI.renderProjects(state.filteredProjects);
+            MapService.addProjectMarker(projectData);
+            
+            // Reset form and close modal
+            elements.createProjectForm.reset();
+            elements.createProjectModal.classList.remove('active');
+            
+            showNotification('Project created successfully!', 'success');
+        }
+
+        function handleEditProject() {
+            if (!state.currentProject) return;
+            
+            // Populate edit form with current project data
+            document.getElementById('editProjectName').value = state.currentProject.name;
+            document.getElementById('editProjectDistrict').value = state.currentProject.district_name;
+            document.getElementById('editProjectScheme').value = state.currentProject.scheme_name;
+            document.getElementById('editProjectAllocation').value = state.currentProject.alloc_amount / 10000000;
+            document.getElementById('editProjectStartDate').value = state.currentProject.start_date;
+            document.getElementById('editProjectEndDate').value = state.currentProject.end_date;
+            document.getElementById('editProjectDescription').value = state.currentProject.description || '';
+            document.getElementById('editProjectStatus').value = state.currentProject.status;
+            
+            // Show edit modal
+            elements.editProjectModal.classList.add('active');
+            elements.projectModal.classList.remove('active');
+        }
+
+        function handleUpdateProject() {
+            const form = elements.editProjectForm;
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            // Update project data
+            state.currentProject.name = document.getElementById('editProjectName').value;
+            state.currentProject.district_name = document.getElementById('editProjectDistrict').value;
+            state.currentProject.scheme_name = document.getElementById('editProjectScheme').value;
+            state.currentProject.alloc_amount = parseFloat(document.getElementById('editProjectAllocation').value) * 10000000;
+            state.currentProject.start_date = document.getElementById('editProjectStartDate').value;
+            state.currentProject.end_date = document.getElementById('editProjectEndDate').value;
+            state.currentProject.description = document.getElementById('editProjectDescription').value;
+            state.currentProject.status = document.getElementById('editProjectStatus').value;
+            
+            // Update UI
+            UI.renderProjects(state.filteredProjects);
+            
+            // Close modal
+            elements.editProjectModal.classList.remove('active');
+            
+            showNotification('Project updated successfully!', 'success');
+        }
+
+        // Evidence handlers
+        function handleEvidenceUpload(e) {
+            e.preventDefault();
+            
+            const projectId = document.getElementById('evidenceProjectSelect').value;
+            const milestoneId = document.getElementById('evidenceMilestoneSelect').value;
+            const latitude = document.getElementById('evidenceLatitude').value;
+            const longitude = document.getElementById('evidenceLongitude').value;
+            const comments = document.getElementById('evidenceComments').value;
+            const file = document.getElementById('evidenceFile').files[0];
+            
+            if (!projectId || !milestoneId || !latitude || !longitude) {
+                showNotification('Please fill all required fields', 'error');
+                return;
+            }
+            
+            // Create evidence object
+            const evidence = {
+                id: Date.now(),
+                projectId: parseInt(projectId),
+                milestoneId: parseInt(milestoneId),
+                latitude: parseFloat(latitude),
+                longitude: parseFloat(longitude),
+                comments: comments,
+                timestamp: new Date().toISOString(),
+                file: file ? URL.createObjectURL(file) : null
+            };
+            
+            // Add to state
+            state.currentEvidence.push(evidence);
+            
+            // Reset form
+            document.getElementById('evidenceForm').reset();
+            document.getElementById('mediaPreview').classList.add('hidden');
+            
+            showNotification('Evidence uploaded successfully!', 'success');
+        }
+
+        function saveEvidenceOffline() {
+            const projectId = document.getElementById('evidenceProjectSelect').value;
+            const milestoneId = document.getElementById('evidenceMilestoneSelect').value;
+            const latitude = document.getElementById('evidenceLatitude').value;
+            const longitude = document.getElementById('evidenceLongitude').value;
+            const comments = document.getElementById('evidenceComments').value;
+            
+            if (!projectId || !milestoneId || !latitude || !longitude) {
+                showNotification('Please fill all required fields', 'error');
+                return;
+            }
+            
+            const offlineItem = {
+                type: 'evidence',
+                projectId: parseInt(projectId),
+                milestoneId: parseInt(milestoneId),
+                latitude: parseFloat(latitude),
+                longitude: parseFloat(longitude),
+                comments: comments,
+                timestamp: new Date().toISOString()
+            };
+            
+            state.offlineQueue.push(offlineItem);
+            localStorage.setItem('offlineQueue', JSON.stringify(state.offlineQueue));
+            UI.updateOfflineQueueDisplay();
+            
+            // Reset form
+            document.getElementById('evidenceForm').reset();
+            
+            showNotification('Evidence saved offline. Sync when online.', 'info');
+        }
+
+        async function syncOfflineData() {
+            if (state.offlineQueue.length === 0) {
+                showNotification('No offline items to sync.', 'info');
+                return;
+            }
+
+            try {
+                showLoading();
+                // Simulate API call
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Clear queue
+                state.offlineQueue = [];
+                localStorage.removeItem('offlineQueue');
+                UI.updateOfflineQueueDisplay();
+                
+                hideLoading();
+                showNotification(`Successfully synced ${state.offlineQueue.length} items.`, 'success');
+                
+            } catch (error) {
+                hideLoading();
+                console.error('Sync failed:', error);
+                showNotification('Sync failed. Please try again.', 'error');
+            }
+        }
+
+        // Expenditure handlers
+        function handleExpenditureRecord(e) {
+            e.preventDefault();
+            
+            const projectId = document.getElementById('financeProjectSelect').value;
+            const amount = document.getElementById('amount').value;
+            const description = document.getElementById('expenditureDescription').value;
+            const expenditureDate = document.getElementById('expenditureDate').value;
+            const voucherNumber = document.getElementById('voucherNumber').value;
+            
+            if (!projectId || !amount) {
+                showNotification('Please fill all required fields', 'error');
+                return;
+            }
+            
+            // Create expenditure object
+            const expenditure = {
+                id: Date.now(),
+                projectId: parseInt(projectId),
+                amount: parseFloat(amount),
+                description: description,
+                expenditure_date: expenditureDate,
+                voucher_number: voucherNumber,
+                timestamp: new Date().toISOString()
+            };
+            
+            // Add to state
+            state.expenditures.push(expenditure);
+            
+            // Update project spent amount
+            const project = state.projects.find(p => p.id == projectId);
+            if (project) {
+                project.total_spent += parseFloat(amount);
+                project.utilizationPercent = Math.min(100, (project.total_spent / project.alloc_amount) * 100);
+                
+                // Update utilization level
+                if (project.utilizationPercent > 75) {
+                    project.utilizationLevel = 'high';
+                } else if (project.utilizationPercent > 50) {
+                    project.utilizationLevel = 'medium';
+                } else {
+                    project.utilizationLevel = 'low';
+                }
+            }
+            
+            // Update UI
+            UI.renderExpenditures(state.expenditures);
+            
+            // Reset form
+            document.getElementById('expenditureForm').reset();
+            
+            showNotification('Expenditure recorded successfully!', 'success');
+        }
+
+        // User handlers
+        function handleUserCreate(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('userNameInput').value;
+            const email = document.getElementById('userEmailInput').value;
+            const role = document.getElementById('userRoleInput').value;
+            const password = document.getElementById('userPasswordInput').value;
+            
+            // Create user object
+            const user = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                role: role,
+                is_active: true,
+                created_at: new Date().toISOString()
+            };
+            
+            // Add to state
+            state.users.push(user);
+            
+            // Update UI
+            UI.renderUsers(state.users);
+            
+            // Reset form
+            document.getElementById('userForm').reset();
+            
+            showNotification('User created successfully!', 'success');
+        }
+
+        // Filter handlers
+        function filterDashboard() {
+            const stateFilter = document.getElementById('stateFilter').value;
+            const schemeFilter = document.getElementById('schemeFilter').value;
+            
+            let filteredDistricts = state.districts;
+            
+            if (stateFilter !== 'all') {
+                filteredDistricts = filteredDistricts.filter(d => 
+                    d.state.toLowerCase() === stateFilter
+                );
+            }
+            
+            if (schemeFilter !== 'all') {
+                // In a real app, you would filter by scheme
+                // For demo, we'll just show a message
+                if (stateFilter === 'maharashtra') {
+                    showNotification('Showing Maharashtra projects for selected scheme', 'info');
+                }
+            }
+            
+            state.filteredDistricts = filteredDistricts;
+            UI.renderDistrictCards(filteredDistricts);
+        }
+
+        function filterProjects() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const districtFilter = document.getElementById('districtFilter').value;
+            const sortFilter = document.getElementById('sortFilter').value;
+            const searchTerm = document.getElementById('projectSearch').value.toLowerCase();
+            
+            let filteredProjects = state.projects;
+            
+            // Filter by status
+            if (statusFilter !== 'all') {
+                filteredProjects = filteredProjects.filter(p => 
+                    p.status === statusFilter
+                );
+            }
+            
+            // Filter by district
+            if (districtFilter !== 'all') {
+                filteredProjects = filteredProjects.filter(p => 
+                    p.district_name.toLowerCase() === districtFilter
+                );
+            }
+            
+            // Filter by search term
+            if (searchTerm) {
+                filteredProjects = filteredProjects.filter(p => 
+                    p.name.toLowerCase().includes(searchTerm) ||
+                    p.district_name.toLowerCase().includes(searchTerm) ||
+                    p.scheme_name.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            // Sort projects
+            switch(sortFilter) {
+                case 'utilization':
+                    filteredProjects.sort((a, b) => b.utilizationPercent - a.utilizationPercent);
+                    break;
+                case 'budget':
+                    filteredProjects.sort((a, b) => b.alloc_amount - a.alloc_amount);
+                    break;
+                case 'newest':
+                default:
+                    // Already sorted by ID (which is timestamp-based)
+                    break;
+            }
+            
+            state.filteredProjects = filteredProjects;
+            UI.renderProjects(filteredProjects);
+        }
+
+        function filterAlerts() {
+            const severityFilter = document.getElementById('severityFilter').value;
+            const statusFilter = document.getElementById('alertStatusFilter').value;
+            
+            let filteredAnomalies = state.anomalies;
+            
+            // Filter by severity
+            if (severityFilter !== 'all') {
+                filteredAnomalies = filteredAnomalies.filter(a => 
+                    a.severity === severityFilter
+                );
+            }
+            
+            // Filter by status
+            if (statusFilter !== 'all') {
+                const isResolved = statusFilter === 'resolved';
+                filteredAnomalies = filteredAnomalies.filter(a => 
+                    a.resolved === isResolved
+                );
+            }
+            
+            state.filteredAnomalies = filteredAnomalies;
+            UI.renderAlerts(filteredAnomalies);
+        }
+
+        function filterUsers() {
+            const searchTerm = document.getElementById('userSearch').value.toLowerCase();
+            
+            let filteredUsers = state.users;
+            
+            if (searchTerm) {
+                filteredUsers = filteredUsers.filter(u => 
+                    u.name.toLowerCase().includes(searchTerm) ||
+                    u.email.toLowerCase().includes(searchTerm) ||
+                    u.role.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            UI.renderUsers(filteredUsers);
+        }
+
+        // Export handlers
+        function exportExpenditures() {
+            showNotification('Exporting expenditures data...', 'info');
+            // In a real app, this would generate and download a file
+            setTimeout(() => {
+                showNotification('Expenditures exported successfully!', 'success');
+            }, 1500);
+        }
+
+        // Utility functions
+        function captureLocation() {
+            if (navigator.geolocation) {
+                showNotification('Capturing your location...', 'info');
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        document.getElementById('evidenceLatitude').value = position.coords.latitude.toFixed(6);
+                        document.getElementById('evidenceLongitude').value = position.coords.longitude.toFixed(6);
+                        showNotification('Location captured successfully!', 'success');
+                    },
+                    (error) => {
+                        console.error('Geolocation error:', error);
+                        showNotification('Could not get location. Please enter manually.', 'error');
+                    }
+                );
+            } else {
+                showNotification('Geolocation is not supported by this browser.', 'error');
+            }
+        }
+
+        function loadProjectMilestones() {
+            const projectId = this.value;
+            if (projectId) {
+                const project = state.projects.find(p => p.id == projectId);
+                const milestoneSelect = document.getElementById('evidenceMilestoneSelect');
+                
+                if (project && project.milestones) {
+                    milestoneSelect.innerHTML = '<option value="">Select Milestone</option>' +
+                        project.milestones.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+                } else {
+                    // Create default milestones if none exist
+                    const milestones = [
+                        { id: 1, name: 'Planning Phase' },
+                        { id: 2, name: 'Implementation Phase' },
+                        { id: 3, name: 'Completion Phase' }
+                    ];
+                    
+                    milestoneSelect.innerHTML = '<option value="">Select Milestone</option>' +
+                        milestones.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+                }
+            }
+        }
+
+        function showLoading() {
+            document.body.classList.add('loading');
+        }
+
+        function hideLoading() {
+            document.body.classList.remove('loading');
+        }
+
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type}`;
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.zIndex = '9999';
+            notification.style.minWidth = '300px';
+            notification.style.maxWidth = '500px';
+            notification.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}" 
+                       style="color: ${type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : type === 'warning' ? 'var(--warning)' : 'var(--primary)'};"></i>
+                    <div>${message}</div>
+                </div>
+            `;
+
+            document.body.appendChild(notification);
+
+            // Remove notification after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 5000);
+        }
+
+        // Initialize sample data
+        function initializeSampleData() {
+            // Sample projects
+            state.projects = [
+                {
+                    id: 1,
+                    name: 'Mumbai Health Center',
+                    district_name: 'mumbai',
+                    scheme_name: 'NHM',
+                    alloc_amount: 500000000,
+                    total_spent: 350000000,
+                    utilizationPercent: 70,
+                    physical_progress_percent: 65,
+                    status: 'active',
+                    utilizationLevel: 'medium',
+                    start_date: '2025-01-15',
+                    end_date: '2025-12-15',
+                    description: 'Construction of new health center in Mumbai',
+                    latitude: 19.0760,
+                    longitude: 72.8777,
+                    milestones: [
+                        { id: 1, name: 'Site Preparation', completion_percent: 100 },
+                        { id: 2, name: 'Foundation Work', completion_percent: 100 },
+                        { id: 3, name: 'Structure Work', completion_percent: 65 },
+                        { id: 4, name: 'Interior Work', completion_percent: 30 }
+                    ]
+                },
+                {
+                    id: 2,
+                    name: 'Pune Medical Equipment',
+                    district_name: 'pune',
+                    scheme_name: 'Ayushman Bharat',
+                    alloc_amount: 300000000,
+                    total_spent: 90000000,
+                    utilizationPercent: 30,
+                    physical_progress_percent: 25,
+                    status: 'active',
+                    utilizationLevel: 'low',
+                    start_date: '2025-02-01',
+                    end_date: '2025-11-30',
+                    description: 'Procurement of medical equipment for Pune hospitals',
+                    latitude: 18.5204,
+                    longitude: 73.8567,
+                    milestones: [
+                        { id: 1, name: 'Needs Assessment', completion_percent: 100 },
+                        { id: 2, name: 'Vendor Selection', completion_percent: 80 },
+                        { id: 3, name: 'Equipment Procurement', completion_percent: 25 }
+                    ]
+                },
+                {
+                    id: 3,
+                    name: 'Thane Health Awareness',
+                    district_name: 'thane',
+                    scheme_name: 'NHM',
+                    alloc_amount: 150000000,
+                    total_spent: 135000000,
+                    utilizationPercent: 90,
+                    physical_progress_percent: 85,
+                    status: 'on_hold',
+                    utilizationLevel: 'high',
+                    start_date: '2025-01-10',
+                    end_date: '2025-10-31',
+                    description: 'Health awareness campaign in Thane district',
+                    latitude: 19.2183,
+                    longitude: 72.9781,
+                    milestones: [
+                        { id: 1, name: 'Campaign Planning', completion_percent: 100 },
+                        { id: 2, name: 'Material Preparation', completion_percent: 100 },
+                        { id: 3, name: 'Community Outreach', completion_percent: 85 }
+                    ]
+                }
+            ];
+            
+            state.filteredProjects = [...state.projects];
+            
+            // Sample districts
+            state.districts = [
+                {
+                    id: 1,
+                    name: 'Mumbai',
+                    state: 'maharashtra',
+                    projectCount: 12,
+                    totalAllocation: 2500000000,
+                    totalSpent: 1750000000,
+                    utilizationPercent: 70,
+                    utilizationLevel: 'medium'
+                },
+                {
+                    id: 2,
+                    name: 'Pune',
+                    state: 'maharashtra',
+                    projectCount: 8,
+                    totalAllocation: 1800000000,
+                    totalSpent: 720000000,
+                    utilizationPercent: 40,
+                    utilizationLevel: 'low'
+                },
+                {
+                    id: 3,
+                    name: 'Thane',
+                    state: 'maharashtra',
+                    projectCount: 5,
+                    totalAllocation: 900000000,
+                    totalSpent: 765000000,
+                    utilizationPercent: 85,
+                    utilizationLevel: 'high'
+                },
+                {
+                    id: 4,
+                    name: 'Delhi Central',
+                    state: 'delhi',
+                    projectCount: 10,
+                    totalAllocation: 2200000000,
+                    totalSpent: 1540000000,
+                    utilizationPercent: 70,
+                    utilizationLevel: 'medium'
+                },
+                {
+                    id: 5,
+                    name: 'Bangalore Urban',
+                    state: 'karnataka',
+                    projectCount: 7,
+                    totalAllocation: 1600000000,
+                    totalSpent: 1120000000,
+                    utilizationPercent: 70,
+                    utilizationLevel: 'medium'
+                }
+            ];
+            
+            state.filteredDistricts = [...state.districts];
+            
+            // Sample anomalies
+            state.anomalies = [
+                {
+                    id: 1,
+                    project_id: 3,
+                    project_name: 'Thane Health Awareness',
+                    description: 'High utilization rate (90%) with only 85% physical progress',
+                    severity: 'high',
+                    rule_triggered: 'Utilization vs Progress Mismatch',
+                    created_at: '2025-04-15T10:30:00Z',
+                    resolved: false
+                },
+                {
+                    id: 2,
+                    project_id: 2,
+                    project_name: 'Pune Medical Equipment',
+                    description: 'Low utilization rate (30%) with adequate time elapsed',
+                    severity: 'medium',
+                    rule_triggered: 'Low Fund Utilization',
+                    created_at: '2025-04-10T14:20:00Z',
+                    resolved: false
+                },
+                {
+                    id: 3,
+                    project_id: 1,
+                    project_name: 'Mumbai Health Center',
+                    description: 'Multiple expenditure entries without supporting documents',
+                    severity: 'medium',
+                    rule_triggered: 'Documentation Gap',
+                    created_at: '2025-04-05T09:15:00Z',
+                    resolved: true
+                }
+            ];
+            
+            state.filteredAnomalies = [...state.anomalies];
+            
+            // Sample expenditures
+            state.expenditures = [
+                {
+                    id: 1,
+                    projectId: 1,
+                    amount: 50000000,
+                    description: 'Construction materials purchase',
+                    expenditure_date: '2025-03-15',
+                    voucher_number: 'VOUCH001'
+                },
+                {
+                    id: 2,
+                    projectId: 1,
+                    amount: 75000000,
+                    description: 'Labor costs for foundation work',
+                    expenditure_date: '2025-04-01',
+                    voucher_number: 'VOUCH002'
+                },
+                {
+                    id: 3,
+                    projectId: 2,
+                    amount: 30000000,
+                    description: 'Medical equipment down payment',
+                    expenditure_date: '2025-03-20',
+                    voucher_number: 'VOUCH003'
+                }
+            ];
+            
+            // Sample users
+            state.users = [
+                {
+                    id: 1,
+                    name: 'Admin User',
+                    email: 'admin@nhm.com',
+                    role: 'admin',
+                    is_active: true,
+                    created_at: '2025-01-01T00:00:00Z'
+                },
+                {
+                    id: 2,
+                    name: 'Rajesh Kumar',
+                    email: 'rajesh@nhm.com',
+                    role: 'district_officer',
+                    is_active: true,
+                    created_at: '2025-01-15T00:00:00Z'
+                },
+                {
+                    id: 3,
+                    name: 'Priya Sharma',
+                    email: 'priya@nhm.com',
+                    role: 'finance_officer',
+                    is_active: true,
+                    created_at: '2025-02-01T00:00:00Z'
+                }
+            ];
+        }
+
+        // UI Service
+        const UI = {
+            showScreen(screen) {
+                elements.loginScreen.style.display = screen === 'login' ? 'flex' : 'none';
+                elements.appContainer.style.display = screen === 'app' ? 'block' : 'none';
+            },
+
+            showTab(tabName) {
+                // Update active tab
+                elements.tabs.forEach(tab => {
+                    tab.classList.toggle('active', tab.dataset.tab === tabName);
+                });
+                
+                // Update active menu item
+                elements.menuItems.forEach(item => {
+                    item.classList.toggle('active', item.dataset.tab === tabName);
+                });
+                
+                // Update active sidebar item
+                elements.sidebarItems.forEach(item => {
+                    item.classList.toggle('active', item.dataset.tab === tabName);
+                });
+
+                // Show corresponding content
+                elements.tabContents.forEach(content => {
+                    content.classList.toggle('active', content.id === `${tabName}Tab`);
+                });
+
+                // Load tab data
+                switch(tabName) {
+                    case 'dashboard':
+                        this.loadDashboard();
+                        break;
+                    case 'projects':
+                        this.loadProjects();
+                        break;
+                    case 'finance':
+                        this.loadFinance();
+                        break;
+                    case 'evidence':
+                        this.loadEvidence();
+                        break;
+                    case 'alerts':
+                        this.loadAlerts();
+                        break;
+                    case 'about':
+                        this.loadAbout();
+                        break;
+                    case 'users':
+                        this.loadUsers();
+                        break;
+                }
+            },
+
+            loadDashboard() {
+                // Update stats
+                document.getElementById('totalProjects').textContent = state.projects.length;
+                document.getElementById('totalAllocation').textContent = (state.projects.reduce((sum, p) => sum + p.alloc_amount, 0) / 10000000).toFixed(1);
+                document.getElementById('totalSpent').textContent = (state.projects.reduce((sum, p) => sum + p.total_spent, 0) / 10000000).toFixed(1);
+                document.getElementById('anomalyCount').textContent = state.anomalies.filter(a => !a.resolved).length;
+
+                // Update alert count
+                const alertCount = state.anomalies.filter(a => !a.resolved).length;
+                const alertCountElement = document.getElementById('alertCount');
+                const sidebarAlertCount = document.getElementById('sidebarAlertCount');
+                
+                if (alertCount > 0) {
+                    alertCountElement.textContent = alertCount;
+                    alertCountElement.style.display = 'flex';
+                    sidebarAlertCount.textContent = alertCount;
+                    sidebarAlertCount.style.display = 'flex';
+                } else {
+                    alertCountElement.style.display = 'none';
+                    sidebarAlertCount.style.display = 'none';
+                }
+
+                // Load districts
+                this.renderDistrictCards(state.filteredDistricts);
+
+                // Initialize map and add markers
+                MapService.initMap();
+                MapService.clearMarkers();
+                state.projects.forEach(project => MapService.addProjectMarker(project));
+            },
+
+            renderDistrictCards(districts) {
+                const container = document.getElementById('districtCards');
+                container.innerHTML = districts.map(district => `
+                    <div class="district-card">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 style="font-size: 1.25rem; font-weight: 700;">${district.name}</h3>
+                            <span class="badge ${district.utilizationLevel === 'high' ? 'badge-success' : district.utilizationLevel === 'medium' ? 'badge-warning' : 'badge-danger'}">
+                                ${district.utilizationPercent}% Utilization
+                            </span>
+                        </div>
+                        <div style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                            <div class="flex justify-between mb-3">
+                                <span>Projects:</span>
+                                <span style="font-weight: 600; color: var(--text-primary);">${district.projectCount}</span>
+                            </div>
+                            <div class="flex justify-between mb-3">
+                                <span>Allocation:</span>
+                                <span style="font-weight: 600; color: var(--text-primary);">₹${(district.totalAllocation / 10000000).toFixed(1)}Cr</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Spent:</span>
+                                <span style="font-weight: 600; color: var(--text-primary);">₹${(district.totalSpent / 10000000).toFixed(1)}Cr</span>
+                            </div>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-label">
+                                <span>Utilization Progress</span>
+                                <span>${district.utilizationPercent}%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill ${district.utilizationLevel === 'high' ? 'progress-high' : district.utilizationLevel === 'medium' ? 'progress-medium' : 'progress-low'}" 
+                                     style="width: ${district.utilizationPercent}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            loadProjects() {
+                this.renderProjects(state.filteredProjects);
+            },
+
+            renderProjects(projects) {
+                const container = document.getElementById('projectsGrid');
+                if (projects.length === 0) {
+                    container.innerHTML = `
+                        <div class="form-card text-center">
+                            <i class="fas fa-inbox" style="font-size: 4rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+                            <h3 style="color: var(--text-secondary); margin-bottom: 0.5rem;">No Projects Found</h3>
+                            <p style="color: var(--text-muted);">Create your first project to get started</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = projects.map(project => `
+                    <div class="project-card">
+                        <div class="project-header">
+                            <div class="flex justify-between items-start mb-3">
+                                <h3 style="font-size: 1.25rem; font-weight: 700; line-height: 1.4;">${project.name}</h3>
+                                <span class="badge ${project.utilizationLevel === 'high' ? 'badge-success' : project.utilizationLevel === 'medium' ? 'badge-warning' : 'badge-danger'}">
+                                    ${project.utilizationPercent}%
+                                </span>
+                            </div>
+                            <div style="color: var(--text-secondary); font-size: 0.95rem;">
+                                <i class="fas fa-map-marker-alt" style="margin-right: 0.5rem;"></i>
+                                ${project.district_name} • ${project.scheme_name}
+                            </div>
+                        </div>
+                        <div class="project-body">
+                            <div class="flex justify-between mb-4">
+                                <div style="text-align: center;">
+                                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Allocation</div>
+                                    <div style="font-weight: 700; color: var(--saffron);">₹${(project.alloc_amount / 10000000).toFixed(2)}Cr</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Spent</div>
+                                    <div style="font-weight: 700; color: var(--warning);">₹${(project.total_spent / 10000000).toFixed(2)}Cr</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Progress</div>
+                                    <div style="font-weight: 700; color: var(--success);">${project.physical_progress_percent}%</div>
+                                </div>
+                            </div>
+                            <div class="progress-container">
+                                <div class="progress-label">
+                                    <span>Financial Utilization</span>
+                                    <span>${project.utilizationPercent}%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill ${project.utilizationLevel === 'high' ? 'progress-high' : project.utilizationLevel === 'medium' ? 'progress-medium' : 'progress-low'}" 
+                                         style="width: ${project.utilizationPercent}%"></div>
+                                </div>
+                            </div>
+                            <div class="progress-container">
+                                <div class="progress-label">
+                                    <span>Physical Progress</span>
+                                    <span>${project.physical_progress_percent}%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill progress-primary" 
+                                         style="width: ${project.physical_progress_percent}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="project-footer">
+                            <div class="flex gap-2">
+                                <button onclick="UI.showProjectDetail(${project.id})" class="btn btn-indian w-full">
+                                    <i class="fas fa-eye"></i>
+                                    View Details
+                                </button>
+                                <button onclick="UI.quickActions(${project.id})" class="btn btn-outline">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            showProjectDetail(projectId) {
+                const project = state.projects.find(p => p.id === projectId);
+                if (!project) return;
+                
+                state.currentProject = project;
+                
+                const modal = document.getElementById('projectModal');
+                const title = document.getElementById('projectModalTitle');
+                const content = document.getElementById('projectModalContent');
+                
+                title.textContent = project.name;
+                
+                content.innerHTML = `
+                    <div class="mb-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;">${project.name}</h3>
+                                <p style="color: var(--text-secondary);">${project.description || 'No description available'}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <span class="badge ${project.status === 'active' ? 'badge-success' : project.status === 'completed' ? 'badge-primary' : 'badge-warning'}">
+                                    ${project.status}
+                                </span>
+                                <span class="badge ${project.utilizationPercent > 75 ? 'badge-danger' : project.utilizationPercent > 50 ? 'badge-warning' : 'badge-success'}">
+                                    ${project.utilizationPercent}% Utilized
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-grid mb-6">
+                            <div class="form-card">
+                                <h4 style="font-weight: 600; margin-bottom: 1rem;">Financial Summary</h4>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                    <div>
+                                        <div style="font-size: 0.9rem; color: var(--text-muted);">Total Allocation</div>
+                                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--saffron);">₹${(project.alloc_amount / 10000000).toFixed(2)}Cr</div>
+                                    </div>
+                                    <div>
+                                        <div style="font-size: 0.9rem; color: var(--text-muted);">Amount Spent</div>
+                                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--warning);">₹${(project.total_spent / 10000000).toFixed(2)}Cr</div>
+                                    </div>
+                                    <div>
+                                        <div style="font-size: 0.9rem; color: var(--text-muted);">Utilization</div>
+                                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--success);">${project.utilizationPercent}%</div>
+                                    </div>
+                                    <div>
+                                        <div style="font-size: 0.9rem; color: var(--text-muted);">Physical Progress</div>
+                                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--secondary);">${project.physical_progress_percent}%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-grid mb-6">
+                            <div class="form-card">
+                                <h4 style="font-weight: 600; margin-bottom: 1rem;">Project Information</h4>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                    <div>
+                                        <div style="font-size: 0.9rem; color: var(--text-muted);">District</div>
+                                        <div style="font-weight: 600;">${project.district_name}</div>
+                                    </div>
+                                    <div>
+                                        <div style="font-size: 0.9rem; color: var(--text-muted);">Scheme</div>
+                                        <div style="font-weight: 600;">${project.scheme_name}</div>
+                                    </div>
+                                    <div>
+                                        <div style="font-size: 0.9rem; color: var(--text-muted);">Start Date</div>
+                                        <div style="font-weight: 600;">${new Date(project.start_date).toLocaleDateString()}</div>
+                                    </div>
+                                    <div>
+                                        <div style="font-size: 0.9rem; color: var(--text-muted);">End Date</div>
+                                        <div style="font-weight: 600;">${new Date(project.end_date).toLocaleDateString()}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        ${project.milestones && project.milestones.length > 0 ? `
+                            <div class="form-card mb-6">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h4 style="font-weight: 600;">Project Milestones</h4>
+                                    <span class="badge badge-indian">${project.milestones.length} Milestones</span>
+                                </div>
+                                <div class="space-y-3">
+                                    ${project.milestones.map(milestone => `
+                                        <div class="flex justify-between items-center p-3 border border-gray-700 rounded-lg">
+                                            <div>
+                                                <div style="font-weight: 600; margin-bottom: 0.25rem;">${milestone.name}</div>
+                                                <div style="font-size: 0.9rem; color: var(--text-secondary);">Due: ${new Date(project.end_date).toLocaleDateString()}</div>
+                                            </div>
+                                            <div class="text-right">
+                                                <div class="progress-container" style="width: 150px;">
+                                                    <div class="progress-label">
+                                                        <span>${milestone.completion_percent}%</span>
+                                                    </div>
+                                                    <div class="progress-bar">
+                                                        <div class="progress-fill ${milestone.completion_percent >= 100 ? 'progress-high' : milestone.completion_percent >= 50 ? 'progress-medium' : 'progress-low'}" 
+                                                             style="width: ${milestone.completion_percent}%"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        ${state.currentEvidence.filter(e => e.projectId === project.id).length > 0 ? `
+                            <div class="form-card">
+                                <h4 style="font-weight: 600; margin-bottom: 1rem;">Evidence Gallery</h4>
+                                <div class="gallery-grid">
+                                    ${state.currentEvidence.filter(e => e.projectId === project.id).map(evidence => `
+                                        <div class="gallery-item">
+                                            <img src="${evidence.file || 'https://via.placeholder.com/200x200?text=Evidence'}" 
+                                                 alt="Evidence">
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+
+                // Show edit button for admin users
+                if (state.currentUser && state.currentUser.role === 'admin') {
+                    elements.editProjectBtn.style.display = 'inline-flex';
+                }
+
+                modal.classList.add('active');
+            },
+
+            quickActions(projectId) {
+                showNotification('Quick actions menu would open here', 'info');
+            },
+
+            loadFinance() {
+                const projectSelect = document.getElementById('financeProjectSelect');
+                projectSelect.innerHTML = '<option value="">Select Project</option>' +
+                    state.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+                
+                this.renderExpenditures(state.expenditures);
+            },
+
+            renderExpenditures(expenditures) {
+                const container = document.getElementById('expendituresList');
+                if (expenditures.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center" style="color: var(--text-muted); padding: 2rem;">
+                            <i class="fas fa-receipt" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                            <div>No expenditures recorded yet</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = `
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Project</th>
+                                    <th>Amount</th>
+                                    <th>Description</th>
+                                    <th>Voucher No.</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${expenditures.map(exp => {
+                                    const project = state.projects.find(p => p.id === exp.projectId);
+                                    return `
+                                        <tr>
+                                            <td>${new Date(exp.expenditure_date).toLocaleDateString()}</td>
+                                            <td>${project ? project.name : 'Unknown Project'}</td>
+                                            <td style="font-weight: 600; color: var(--warning);">₹${(exp.amount / 1000000).toFixed(2)}L</td>
+                                            <td>${exp.description}</td>
+                                            <td>${exp.voucher_number || 'N/A'}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            },
+
+            loadEvidence() {
+                const projectSelect = document.getElementById('evidenceProjectSelect');
+                projectSelect.innerHTML = '<option value="">Select Project</option>' +
+                    state.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+
+                this.updateOfflineQueueDisplay();
+            },
+
+            loadAlerts() {
+                this.renderAlerts(state.filteredAnomalies);
+            },
+
+            renderAlerts(anomalies) {
+                const container = document.getElementById('alertsList');
+                const alertCount = document.getElementById('alertCount');
+                const sidebarAlertCount = document.getElementById('sidebarAlertCount');
+                
+                const unresolvedCount = anomalies.filter(a => !a.resolved).length;
+                if (unresolvedCount > 0) {
+                    alertCount.textContent = unresolvedCount;
+                    alertCount.style.display = 'flex';
+                    sidebarAlertCount.textContent = unresolvedCount;
+                    sidebarAlertCount.style.display = 'flex';
+                } else {
+                    alertCount.style.display = 'none';
+                    sidebarAlertCount.style.display = 'none';
+                }
+
+                if (anomalies.length === 0) {
+                    container.innerHTML = `
+                        <div class="form-card text-center">
+                            <i class="fas fa-check-circle" style="font-size: 4rem; color: var(--success); margin-bottom: 1rem;"></i>
+                            <h3 style="color: var(--text-secondary); margin-bottom: 0.5rem;">No Active Alerts</h3>
+                            <p style="color: var(--text-muted);">All projects are running smoothly</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = anomalies.map(anomaly => `
+                    <div class="alert ${anomaly.severity === 'high' ? 'alert-danger' : anomaly.severity === 'medium' ? 'alert-warning' : 'alert-success'}">
+                        <div class="flex justify-between items-start">
+                            <div style="flex: 1;">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <h4 style="font-weight: 700; font-size: 1.1rem;">${anomaly.project_name}</h4>
+                                    <span class="badge ${anomaly.severity === 'high' ? 'badge-danger' : anomaly.severity === 'medium' ? 'badge-warning' : 'badge-success'}">
+                                        ${anomaly.severity.toUpperCase()}
+                                    </span>
+                                    ${anomaly.resolved ? '<span class="badge badge-success">RESOLVED</span>' : ''}
+                                </div>
+                                <p style="margin-bottom: 1rem; line-height: 1.5;">${anomaly.description}</p>
+                                <div style="font-size: 0.9rem; color: var(--text-muted);">
+                                    <i class="fas fa-clock" style="margin-right: 0.5rem;"></i>
+                                    ${new Date(anomaly.created_at).toLocaleDateString()} • ${anomaly.rule_triggered}
+                                </div>
+                            </div>
+                            <div class="flex gap-2 ml-4">
+                                ${!anomaly.resolved ? `
+                                    <button class="btn btn-success btn-sm" onclick="UI.resolveAnomaly(${anomaly.id})">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn btn-warning btn-sm" onclick="UI.flagAnomaly(${anomaly.id})">
+                                        <i class="fas fa-flag"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            resolveAnomaly(anomalyId) {
+                const anomaly = state.anomalies.find(a => a.id === anomalyId);
+                if (anomaly) {
+                    anomaly.resolved = true;
+                    this.renderAlerts(state.filteredAnomalies);
+                    showNotification(`Anomaly "${anomaly.project_name}" marked as resolved`, 'success');
+                }
+            },
+
+            flagAnomaly(anomalyId) {
+                const anomaly = state.anomalies.find(a => a.id === anomalyId);
+                if (anomaly) {
+                    showNotification(`Anomaly "${anomaly.project_name}" flagged for review`, 'warning');
+                }
+            },
+
+            loadAbout() {
+                // About page is static, no data loading needed
+            },
+
+            loadUsers() {
+                this.renderUsers(state.users);
+            },
+
+            renderUsers(users) {
+                const container = document.getElementById('usersList');
+                if (users.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center" style="color: var(--text-muted); padding: 3rem;">
+                            <i class="fas fa-users" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                            <div>No users found</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = `
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${users.map(user => `
+                                    <tr>
+                                        <td>
+                                            <div style="font-weight: 600;">${user.name}</div>
+                                        </td>
+                                        <td>${user.email}</td>
+                                        <td>
+                                            <span class="badge badge-indian">${user.role}</span>
+                                        </td>
+                                        <td>
+                                            <span class="status-indicator status-${user.is_active ? 'active' : 'inactive'}"></span>
+                                            ${user.is_active ? 'Active' : 'Inactive'}
+                                        </td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="action-btn" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="action-btn" title="Delete">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            },
+
+            updateOfflineQueueDisplay() {
+                const queueContainer = document.getElementById('offlineQueue');
+                const itemsList = document.getElementById('offlineItemsList');
+                const syncButton = document.getElementById('syncOfflineBtn');
+
+                if (state.offlineQueue.length > 0) {
+                    queueContainer.style.display = 'block';
+                    syncButton.style.display = 'inline-flex';
+                    
+                    itemsList.innerHTML = state.offlineQueue.map((item, index) => `
+                        <div class="flex justify-between items-center p-3 border border-gray-700 rounded-lg mb-2">
+                            <div>
+                                <div style="font-weight: 600;">Project ${item.projectId}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">
+                                    <i class="fas fa-clock" style="margin-right: 0.5rem;"></i>
+                                    ${new Date(item.timestamp).toLocaleString()}
+                                </div>
+                            </div>
+                            <button onclick="removeFromQueue(${index})" class="btn btn-danger btn-sm">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `).join('');
+                } else {
+                    queueContainer.style.display = 'none';
+                    syncButton.style.display = 'none';
+                }
+            },
+
+            setupRoleBasedUI() {
+                const user = state.currentUser;
+                if (!user) return;
+
+                // Show/hide tabs based on role
+                const aboutTab = document.getElementById('aboutTab');
+                const usersTab = document.getElementById('usersTab');
+                const sidebarAboutTab = document.getElementById('sidebarAboutTab');
+                const sidebarUsersTab = document.getElementById('sidebarUsersTab');
+                const menuUsersTab = document.getElementById('menuUsersTab');
+                const createProjectBtn = document.getElementById('createProjectBtn');
+                const editProjectBtn = document.getElementById('editProjectBtn');
+
+                if (user.role === 'admin') {
+                    usersTab.style.display = 'block';
+                    sidebarUsersTab.style.display = 'block';
+                    menuUsersTab.style.display = 'block';
+                    createProjectBtn.style.display = 'inline-flex';
+                    if (editProjectBtn) editProjectBtn.style.display = 'inline-flex';
+                } else {
+                    usersTab.style.display = 'none';
+                    sidebarUsersTab.style.display = 'none';
+                    menuUsersTab.style.display = 'none';
+                    createProjectBtn.style.display = 'none';
+                    if (editProjectBtn) editProjectBtn.style.display = 'none';
+                }
+
+                // Update user info
+                elements.userName.textContent = user.name;
+                elements.userRoleDisplay.textContent = user.role.toUpperCase().replace('_', ' ');
+                elements.sidebarUserName.textContent = user.name;
+                elements.sidebarUserRole.textContent = user.role.replace('_', ' ').toUpperCase();
+                elements.sidebarUserAvatar.textContent = user.name.charAt(0).toUpperCase();
+            }
+        };
+
+        // Map Service
+        const MapService = {
+            initMap() {
+                if (state.map) return;
+
+                state.map = L.map('map').setView(CONFIG.MAP_CENTER, CONFIG.MAP_ZOOM);
+                
+                // Light theme map tiles
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors',
+                    maxZoom: 20
+                }).addTo(state.map);
+
+                // Add scale control
+                L.control.scale({ imperial: false }).addTo(state.map);
+            },
+
+            addProjectMarker(project) {
+                if (!project.latitude || !project.longitude) return;
+
+                const getColorByUtilization = (utilization) => {
+                    if (utilization > 75) return '#ef4444'; // Red for high
+                    if (utilization > 50) return '#f59e0b'; // Yellow for medium
+                    return '#10b981'; // Green for low
+                };
+
+                const marker = L.circleMarker([project.latitude, project.longitude], {
+                    color: getColorByUtilization(project.utilizationPercent),
+                    fillColor: getColorByUtilization(project.utilizationPercent),
+                    fillOpacity: 0.7,
+                    radius: 15,
+                    weight: 2
+                }).addTo(state.map);
+
+                marker.bindPopup(`
+                    <div style="min-width: 250px; color: var(--text-primary);">
+                        <h3 style="font-weight: bold; margin-bottom: 12px; color: var(--saffron);">${project.name}</h3>
+                        <div style="margin-bottom: 8px;">
+                            <strong>District:</strong> ${project.district_name}
+                        </div>
+                        <div style="margin-bottom: 8px;">
+                            <strong>Status:</strong> <span style="color: ${project.status === 'active' ? 'var(--success)' : 'var(--warning)'}">${project.status}</span>
+                        </div>
+                        <div style="margin-bottom: 8px;">
+                            <strong>Utilization:</strong> <span style="color: ${getColorByUtilization(project.utilizationPercent)}">${project.utilizationPercent}%</span>
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <strong>Budget:</strong> ₹${(project.alloc_amount / 10000000).toFixed(2)}Cr
+                        </div>
+                        <button onclick="UI.showProjectDetail(${project.id})" 
+                                style="background: var(--saffron); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; width: 100%; font-weight: 600;">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+                    </div>
+                `);
+
+                marker.on('mouseover', function() {
+                    this.openPopup();
+                });
+
+                state.markers[project.id] = marker;
+            },
+
+            clearMarkers() {
+                Object.values(state.markers).forEach(marker => state.map.removeLayer(marker));
+                state.markers = {};
+            }
+        };
+
+        // Helper function to remove from offline queue
+        function removeFromQueue(index) {
+            state.offlineQueue.splice(index, 1);
+            localStorage.setItem('offlineQueue', JSON.stringify(state.offlineQueue));
+            UI.updateOfflineQueueDisplay();
+            showNotification('Offline item removed', 'success');
+        }
+
+        // Start the application
+        init();
+    </script>
+</body>
+</html>
